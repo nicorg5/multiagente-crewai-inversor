@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inversor Inteligente - Multiagente</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+<body class="dark-mode">
+    <div class="container">
+        <header>
+            <h1>Inversor <span class="highlight">Inteligente</span></h1>
+            <p>Análisis de mercado multi-agente en tiempo real</p>
+        </header>
+
+        <main id="chat-window">
+            <div class="message system">
+                Hola. Soy tu sistema de inteligencia financiera. ¿Sobre qué acción o ticker te gustaría investigar hoy?
+            </div>
+        </main>
+
+        <footer>
+            <div class="input-area">
+                <input type="text" id="ticker-input" placeholder="AAPL (opcional)" class="ticker-box">
+                <input type="text" id="user-input" placeholder="¿Cuál es tu consulta estratégica?" class="message-box">
+                <button id="send-btn">Analizar</button>
+            </div>
+            <div id="loader" class="hidden">
+                <div class="spinner"></div>
+                <span>Los agentes están trabajando... (esto puede tardar unos minutos)</span>
+            </div>
+        </footer>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
