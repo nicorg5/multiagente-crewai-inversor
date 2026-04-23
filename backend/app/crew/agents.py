@@ -5,6 +5,7 @@ from crewai import Agent, LLM
 from .tools.yahoo_finance import YahooFinanceTools
 from .tools.web_search import WebSearchTools
 from .tools.sec_api import SECTools
+from .tools.sp500_analysis import SP500Tools
 
 logger = logging.getLogger(__name__)
 
@@ -111,7 +112,9 @@ class InvestmentAgents:
                 YahooFinanceTools.get_stock_info,
                 YahooFinanceTools.get_stock_history,
                 WebSearchTools.search_news,
-                SECTools.get_sec_filings
+                SECTools.get_sec_filings,
+                SP500Tools.get_sp500_overview,
+                SP500Tools.get_sp500_performance
             ],
             llm=llm_manager.llm,  # Usa el LLM actual del manager
             verbose=True,
@@ -141,7 +144,10 @@ class InvestmentAgents:
                 WebSearchTools.search_general,
                 WebSearchTools.search_news,
                 YahooFinanceTools.get_stock_info,
-                YahooFinanceTools.get_stock_history
+                YahooFinanceTools.get_stock_history,
+                SP500Tools.get_sp500_overview,
+                SP500Tools.get_sp500_performance,
+                SP500Tools.get_sp500_sectors
             ],
             llm=llm_manager.llm,  # Usa el LLM actual del manager
             verbose=True,
