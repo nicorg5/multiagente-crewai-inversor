@@ -6,6 +6,7 @@ from .tools.yahoo_finance import YahooFinanceTools
 from .tools.web_search import WebSearchTools
 from .tools.sec_api import SECTools
 from .tools.sp500_analysis import SP500Tools
+from .tools.technical_analysis import TechnicalAnalysisTools
 
 logger = logging.getLogger(__name__)
 
@@ -128,7 +129,10 @@ class InvestmentAgents:
             backstory="Eres un analista financiero Senior (CFA) experto en interpretar balances, estados de resultados y métricas clave de valoración.",
             tools=[
                 YahooFinanceTools.get_financial_statements,
-                YahooFinanceTools.get_analyst_recommendations
+                YahooFinanceTools.get_analyst_recommendations,
+                TechnicalAnalysisTools.calculate_moving_averages,
+                TechnicalAnalysisTools.calculate_volatility,
+                TechnicalAnalysisTools.calculate_support_resistance
             ],
             llm=llm_manager.llm,  # Usa el LLM actual del manager
             verbose=True,
@@ -147,7 +151,10 @@ class InvestmentAgents:
                 YahooFinanceTools.get_stock_history,
                 SP500Tools.get_sp500_overview,
                 SP500Tools.get_sp500_performance,
-                SP500Tools.get_sp500_sectors
+                SP500Tools.get_sp500_sectors,
+                TechnicalAnalysisTools.calculate_moving_averages,
+                TechnicalAnalysisTools.calculate_volatility,
+                TechnicalAnalysisTools.calculate_support_resistance
             ],
             llm=llm_manager.llm,  # Usa el LLM actual del manager
             verbose=True,
