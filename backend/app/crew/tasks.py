@@ -1,4 +1,20 @@
+"""
+Investment analysis tasks.
+
+These tasks are designed to work with InvestmentAgents that have already been
+initialized with an LLM provider. The agents passed to these tasks already have
+the LLM configured (via dependency injection), so no additional LLM configuration
+is needed here.
+
+Tasks are organized in a sequential flow:
+1. research_task: Gather market data and news
+2. analysis_task: Analyze financial data
+3. strategy_task: Generate investment recommendations
+4. general_question_task: Answer general market questions
+"""
+
 from crewai import Task
+
 
 class InvestmentTasks:
     def research_task(self, agent, ticker: str):
