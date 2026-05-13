@@ -7,7 +7,7 @@
 id: SPEC-001
 title: "Abstracción de Proveedor LLM para Soporte Multi-Proveedor"
 iteration: 1
-status: draft
+status: implemented
 related_adrs:
   - ADR-001
 date: 2026-05-07
@@ -181,7 +181,6 @@ Esta especificación define la arquitectura y la implementación de una capa de 
 | Dependencia | Tipo | Notas |
 |-------------|------|-------|
 | `backend/app/crew/agents.py` | required | Agentes que usarán LLMProvider |
-| `backend/app/config.py` | required | Lectura de variables de entorno |
 | `backend/app/services/langfuse_client.py` | optional | Logging de trazas a LangFuse |
 
 ### External
@@ -239,7 +238,7 @@ Esta especificación define la arquitectura y la implementación de una capa de 
 
 | # | Pregunta | Owner | Fecha Destino | Resolución |
 |---|----------|-------|-------------|-----------|
-| 1 | ¿Implementar retry automático con fallback entre proveedores? | Nicolás | 2026-05-15 | Open |
+| 1 | ¿Implementar retry automático con fallback entre proveedores? | Nicolás | 2026-05-15 | Diferido a feature/integracion_ollama_v0 |
 | 2 | ¿Versión específica de ollama-python-client a usar? | Nicolás | 2026-05-10 | Open |
 | 3 | ¿Implementar caché de respuestas entre proveedores? | Nicolás | 2026-05-20 | Open |
 | 4 | ¿Soporte para streaming de respuestas? | Nicolás | 2026-05-15 | Open |
