@@ -10,7 +10,7 @@ from fastapi import APIRouter, HTTPException, Depends
 from pydantic import BaseModel
 
 from ..crew import InvestmentCrew
-from ..main import get_llm_provider
+from ..dependencies import get_llm_provider
 
 router = APIRouter()
 
@@ -49,14 +49,3 @@ async def analyze_stock(request: AnalysisRequest):
         raise HTTPException(status_code=400, detail=f"Invalid request: {str(e)}")
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Analysis failed: {str(e)}")
-
-
-@router.get("/health")
-async def health_check():
-    """
-    Health check endpoint.
-
-    Returns:
-        dict: Status information.
-    """
-    return {"status": "ok"}

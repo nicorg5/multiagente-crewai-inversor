@@ -15,8 +15,8 @@ from dotenv import load_dotenv
 from .api.routes import router as api_router
 from .services.langfuse_client import init_langfuse
 from .llm.factory import LLMProviderFactory
-from .llm.provider import LLMProvider
 from .llm.exceptions import LLMProviderError, LLMAuthenticationError
+from .dependencies import set_llm_provider, get_llm_provider
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -30,25 +30,6 @@ init_langfuse()
 
 # Create FastAPI app
 app = FastAPI(title="Sistema Multiagente de Inversiones")
-
-# Global reference to LLM provider (initialized on startup)
-_llm_provider: LLMProvider = None
-
-
-def get_llm_provider() -> LLMProvider:
-    """
-    Get the global LLM provider instance.
-
-    Returns:
-        LLMProvider: The initialized provider.
-
-    Raises:
-        RuntimeError: If provider has not been initialized yet.
-    """
-    global _llm_provider
-    if _llm_provider is None:
-        raise RuntimeError("LLM provider has not been initialized")
-    return _llm_provider
 
 
 # Configurar CORS
@@ -72,11 +53,10 @@ async def startup_event():
     Raises:
         Exit: If provider initialization or credential validation fails.
     """
-    global _llm_provider
-
     try:
         logger.info("Initializing LLM provider...")
-        _llm_provider = LLMProviderFactory.create_provider()
+        provider = LLMProviderFactory.create_provider()
+        set_llm_provider(provider)
         logger.info("LLM provider initialized successfully")
     except LLMAuthenticationError as e:
         logger.error(f"LLM authentication error during startup: {e}")
@@ -97,10 +77,7 @@ async def shutdown_event():
     This is called when the FastAPI app shuts down. Performs any necessary
     cleanup of the provider (e.g., closing connections).
     """
-    global _llm_provider
-    if _llm_provider:
-        logger.info("Shutting down LLM provider")
-        _llm_provider = None
+    set_llm_provider(None)
 
 
 @app.get("/")
