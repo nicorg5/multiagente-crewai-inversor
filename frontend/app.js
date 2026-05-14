@@ -22,7 +22,7 @@ async function analyzeStock() {
     sendBtn.disabled = true;
 
     try {
-        const response = await fetch('http://localhost:8000/api/analyze', {
+        const response = await fetch('/api/analyze', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
