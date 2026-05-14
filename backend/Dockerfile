@@ -28,10 +28,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Copy the environment from the builder
 COPY --from=builder /app/.venv /app/.venv
 COPY backend/app /app/app
+COPY frontend /app/frontend
 
 # Ensure we use the virtualenv
 ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
 
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD sh -c "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"
