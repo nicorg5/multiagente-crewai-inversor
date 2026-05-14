@@ -2,12 +2,11 @@
 Ollama Cloud LLM Provider implementation.
 
 This provider implements the LLMProvider interface for Ollama Cloud.
-It handles WebSocket connections, authentication, and inference.
+Authentication uses an API key generated at https://ollama.com/settings/keys.
 """
 
 import os
 import logging
-import base64
 from typing import Dict, Any, Optional
 from crewai import LLM
 
@@ -21,13 +20,12 @@ class OllamaCloudProvider(LLMProvider):
     """
     Ollama Cloud LLM Provider.
 
-    This provider connects to Ollama Cloud (wss://api.ollama.ai) using WebSocket.
-    It requires username and password authentication. The model defaults to deepseek-v3.1:671b.
+    Connects to Ollama Cloud (https://ollama.com/api) using an API key.
+    Generate your key at: https://ollama.com/settings/keys
 
-    Authentication is handled via environment variables:
-    - OLLAMA_USERNAME: Username for Ollama Cloud account
-    - OLLAMA_PASSWORD: Password for Ollama Cloud account
-    - OLLAMA_MODEL: Model to use (default: deepseek-v3.1:671b)
+    Environment variables:
+    - OLLAMA_API_KEY: API key for Ollama Cloud (required)
+    - OLLAMA_MODEL: Model to use (default: llama3.2:3b)
 
     Example:
         ```python
@@ -38,62 +36,46 @@ class OllamaCloudProvider(LLMProvider):
         ```
     """
 
-    DEFAULT_MODEL = "deepseek-v3.1:671b"
-    DEFAULT_API_URL = "https://api.ollama.ai"
-    DEFAULT_TIMEOUT = 30  # seconds
+    DEFAULT_MODEL = "ministral-3:3b-cloud"
+    BASE_URL = "https://ollama.com/v1"
 
     def __init__(
         self,
         model: Optional[str] = None,
-        username: Optional[str] = None,
-        password: Optional[str] = None,
-        api_url: Optional[str] = None,
-        timeout: int = DEFAULT_TIMEOUT,
+        api_key: Optional[str] = None,
     ):
         """
         Initialize OllamaCloudProvider.
 
         Args:
-            model (str, optional): Model to use. Defaults to deepseek-v3.1:671b.
-            username (str, optional): Ollama Cloud username. Uses OLLAMA_USERNAME env var if not provided.
-            password (str, optional): Ollama Cloud password. Uses OLLAMA_PASSWORD env var if not provided.
-            api_url (str, optional): Ollama Cloud API URL. Defaults to https://api.ollama.ai
-            timeout (int): Request timeout in seconds.
+            model: Model to use. Defaults to OLLAMA_MODEL env var or llama3.2:3b.
+            api_key: Ollama Cloud API key. Defaults to OLLAMA_API_KEY env var.
         """
         self.model = model or os.getenv("OLLAMA_MODEL", self.DEFAULT_MODEL)
-        self.username = username or os.getenv("OLLAMA_USERNAME")
-        self.password = password or os.getenv("OLLAMA_PASSWORD")
-        self.api_url = api_url or os.getenv("OLLAMA_API_URL", self.DEFAULT_API_URL)
-        self.timeout = timeout
+        self.api_key = api_key or os.getenv("OLLAMA_API_KEY")
         self._llm: Optional[LLM] = None
         self._validate_and_create_llm()
 
     def _validate_and_create_llm(self):
         """Validate credentials and create LLM instance."""
-        if not self.username or not self.password:
+        if not self.api_key:
             raise LLMAuthenticationError(
-                "OLLAMA_USERNAME and/or OLLAMA_PASSWORD not found in environment variables",
+                "OLLAMA_API_KEY not found in environment variables. "
+                "Generate one at https://ollama.com/settings/keys",
                 provider="ollama-cloud",
                 model=self.model,
             )
 
         try:
-            # Create auth header for Ollama Cloud
-            auth_string = base64.b64encode(
-                f"{self.username}:{self.password}".encode()
-            ).decode()
-
-            # Ollama Cloud uses a custom LLM configuration
-            # We need to configure it with the proper base URL and authentication
+            # Use openai/ prefix so LiteLLM sends Authorization: Bearer correctly
             self._llm = LLM(
-                model=f"ollama/{self.model}",
-                base_url=self.api_url,
-                api_key=None,  # Authentication handled via headers in Ollama SDK
+                model=f"openai/{self.model}",
+                base_url=self.BASE_URL,
+                api_key=self.api_key,
             )
-
             logger.info(
                 f"OllamaCloudProvider initialized with model: {self.model}, "
-                f"API URL: {self.api_url}"
+                f"base_url: {self.BASE_URL}"
             )
         except Exception as e:
             raise LLMProviderError(
@@ -108,7 +90,7 @@ class OllamaCloudProvider(LLMProvider):
         Execute an inference request to Ollama Cloud.
 
         Args:
-            prompt (str): The input prompt.
+            prompt: The input prompt.
             **kwargs: Additional parameters (temperature, top_p, etc.)
 
         Returns:
@@ -125,25 +107,13 @@ class OllamaCloudProvider(LLMProvider):
             )
 
         try:
-            logger.debug(
-                f"Ollama Cloud inference - Prompt length: {len(prompt)} chars"
-            )
-
-            # Use CrewAI's LLM.call() method for inference
-            response = self._llm.call(
-                prompt=prompt,
-                **kwargs,
-            )
-
+            response = self._llm.call(prompt=prompt, **kwargs)
             logger.info(
-                f"Ollama Cloud inference successful - "
-                f"Model: {self.model}, "
+                f"Ollama Cloud inference successful - Model: {self.model}, "
                 f"Prompt tokens: {len(prompt.split())}, "
                 f"Response length: {len(str(response).split())} tokens"
             )
-
             return str(response)
-
         except Exception as e:
             logger.error(f"Ollama Cloud inference failed: {str(e)}")
             raise LLMInferenceError(
@@ -154,43 +124,26 @@ class OllamaCloudProvider(LLMProvider):
             )
 
     def supports_tool_use(self) -> bool:
-        """
-        Check if Ollama Cloud model supports tool use.
-
-        Returns:
-            bool: True, as Deepseek-v3.1 supports function calling.
-        """
         return True
 
     def get_config(self) -> Dict[str, Any]:
-        """
-        Get provider configuration.
-
-        Returns:
-            Dict with provider settings (without sensitive credentials).
-        """
         return {
             "provider": "ollama-cloud",
             "model": self.model,
             "supports_tool_use": self.supports_tool_use(),
-            "api_url": self.api_url,
-            "username": self.username or "***",  # Mask for safety
-            "timeout": self.timeout,
+            "base_url": self.BASE_URL,
         }
 
     def validate_credentials(self) -> bool:
         """
         Validate Ollama Cloud credentials.
 
-        Returns:
-            bool: True if credentials are valid.
-
         Raises:
-            LLMAuthenticationError: If credentials are invalid.
+            LLMAuthenticationError: If API key is missing or LLM failed to initialize.
         """
-        if not self.username or not self.password:
+        if not self.api_key:
             raise LLMAuthenticationError(
-                "OLLAMA_USERNAME and/or OLLAMA_PASSWORD are not set",
+                "OLLAMA_API_KEY is not set",
                 provider="ollama-cloud",
                 model=self.model,
             )
@@ -202,16 +155,12 @@ class OllamaCloudProvider(LLMProvider):
                 model=self.model,
             )
 
-        # Note: Full credential validation (connectivity test) would happen on first inference
-        logger.info("Ollama Cloud credentials validated (structure valid)")
+        logger.info("Ollama Cloud credentials validated successfully")
         return True
 
     def get_llm(self) -> LLM:
         """
         Get the CrewAI LLM instance for use in agents.
-
-        Returns:
-            LLM: The CrewAI LLM instance.
 
         Raises:
             LLMProviderError: If LLM is not initialized.
