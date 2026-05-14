@@ -10,6 +10,7 @@ import os
 import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from dotenv import load_dotenv
 
 from .api.routes import router as api_router
@@ -80,12 +81,6 @@ async def shutdown_event():
     set_llm_provider(None)
 
 
-@app.get("/")
-async def root():
-    """Root endpoint with welcome message."""
-    return {"message": "Bienvenido al Sistema Multiagente de Inversiones API"}
-
-
 @app.get("/health")
 async def health():
     """
@@ -113,6 +108,11 @@ async def health():
 
 # Incluir rutas (estas usan el provider global)
 app.include_router(api_router, prefix="/api")
+
+# Servir frontend estático — debe ir después de las rutas API
+frontend_path = os.path.join(os.path.dirname(__file__), "..", "frontend")
+if os.path.isdir(frontend_path):
+    app.mount("/", StaticFiles(directory=frontend_path, html=True), name="frontend")
 
 if __name__ == "__main__":
     import uvicorn
