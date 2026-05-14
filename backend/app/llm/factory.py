@@ -183,14 +183,15 @@ class LLMProviderFactory:
             },
             "ollama-cloud": {
                 "name": "Ollama Cloud",
-                "description": "Ollama Cloud inference with WebSocket",
-                "required_env_vars": ["OLLAMA_USERNAME", "OLLAMA_PASSWORD"],
+                "description": "Ollama Cloud inference via API key (https://ollama.com/settings/keys)",
+                "required_env_vars": ["OLLAMA_API_KEY"],
                 "optional_env_vars": ["OLLAMA_MODEL"],
-                "default_model": "deepseek-v3.1:671b",
+                "default_model": "ministral-3:3b-cloud",
                 "supported_models": [
-                    "deepseek-v3.1:671b",
-                    "llama2:70b",
-                    "mixtral:8x7b",
+                    "ministral-3:3b-cloud",
+                    "ministral-3:8b-cloud",
+                    "nemotron-3-nano:30b-cloud",
+                    "deepseek-v4-flash",
                 ],
             },
         }
